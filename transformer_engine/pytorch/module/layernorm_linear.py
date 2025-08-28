@@ -265,6 +265,14 @@ class _LayerNormLinear(torch.autograd.Function):
         # Prepare weight tensor
         # ------------------------------------------------------
         weightmat = weight
+        # Non-FP8 quantizer
+        if hasattr(module, "quantize_weight_with_cache"):
+            weightmat = module.quantize_weight_with_cache(
+                weight=weightmat,
+                cache_name="weight",
+                is_first_microbatch=is_first_microbatch,
+            )
+
         quantized_weight = False
         if fp8 or debug:
             quantized_weight = not isinstance(weight, QuantizedTensorBase)
